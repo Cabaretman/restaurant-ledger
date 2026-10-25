@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Restaurant sales</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead"><div><h1>Restaurant sales</h1><p>Sales, costs &amp; daily performance</p></div><div class="header-actions"><button id="example">View example</button><button id="backup">Export backup</button><button id="import">Import backup</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div></header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <p id="demo-notice" class="notice" hidden>Example data. Your saved records are unchanged. <button id="leave-example" class="text-button">Return to your data</button></p>
+    <div class="toolbar"><nav aria-label="Sections"><button class="tab selected" data-tab="overview" aria-current="page">Overview</button><button class="tab" data-tab="sales">Sales</button><button class="tab" data-tab="expenses">Expenses</button></nav><div class="entry-actions"><button id="add-expense">Add expense</button><button id="add-sale" class="primary">Add sales</button></div></div>
+    <main>
+      <section class="period"><div><h2 id="period-title">Daily overview</h2><p id="period-description"></p></div><div class="date-controls"><label>Period<select id="period"><option value="1">Day</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range</option></select></label><label id="start-label" hidden>From<input id="start" type="date" required></label><label><span id="end-label">Date</span><input id="end" type="date" required></label></div></section>
+      <div id="overview-panel">
+        <section class="metrics" aria-label="Financial summary">
+          <article><h3>Revenue</h3><p id="revenue" class="number">$0.00</p><p id="units">0 items sold</p></article>
+          <article><h3>Gross profit</h3><p id="gross" class="number">—</p><p id="gross-detail">Revenue less item costs</p></article>
+          <article><h3>Operating expenses</h3><p id="expenses-total" class="number">$0.00</p><p id="expense-count">0 entries</p></article>
+          <article><h3>Estimated profit</h3><p id="profit" class="number">—</p><p>After recorded item costs &amp; expenses</p></article>
+        </section>
+        <p id="cost-warning" class="notice" hidden></p>
+        <div class="analysis-grid"><section class="analysis-section"><div class="section-heading"><h2>Revenue by day</h2><span id="trend-caption"></span></div><div id="trend" class="trend"></div></section><section class="analysis-section"><div class="section-heading"><h2>At a glance</h2></div><dl class="facts"><div><dt>Gross margin</dt><dd id="margin">—</dd></div><div><dt>Average price per item sold</dt><dd id="average">—</dd></div><div><dt>Top item by quantity</dt><dd id="top-item">—</dd></div></dl><p id="analysis-note" class="analysis-note"></p></section></div>
+        <section class="items-section"><div class="section-heading"><h2>Item performance</h2><label class="sort-label">Rank by<select id="rank"><option value="quantity">Quantity sold</option><option value="revenue">Revenue</option><option value="profit">Gross profit</option></select></label></div><div class="table-scroll"><table><caption class="sr-only">Item performance for the selected period</caption><thead><tr><th>Item</th><th class="numeric">Qty.</th><th class="numeric">Revenue</th><th class="numeric">Item costs</th><th class="numeric">Gross profit</th><th class="numeric">Margin</th></tr></thead><tbody id="items-body"></tbody></table></div><p id="items-empty" class="empty">Add sales to see which items perform best.</p></section>
+        <p class="calculation-note">Revenue excludes sales tax and tips. Estimated profit includes only the costs and operating expenses you record. Inventory purchases already included in item costs should not be entered again as operating expenses.</p>
+      </div>
+      <section id="sales-panel" hidden><div class="section-heading"><h2>Sales entries</h2><button id="export-sales">Export CSV</button></div><div class="table-scroll"><table><caption class="sr-only">Sales entries for the selected period</caption><thead><tr><th>Date</th><th>Item</th><th class="numeric">Qty.</th><th class="numeric">Unit price</th><th class="numeric">Unit cost</th><th class="numeric">Revenue</th><th>Actions</th></tr></thead><tbody id="sales-body"></tbody></table></div><p id="sales-empty" class="empty">No sales entered for this period.</p></section>
+      <section id="expenses-panel" hidden><div class="section-heading"><h2>Operating expenses</h2><button id="export-expenses">Export CSV</button></div><div class="table-scroll"><table><caption class="sr-only">Operating expenses for the selected period</caption><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="numeric">Amount</th><th>Actions</th></tr></thead><tbody id="expenses-body"></tbody></table></div><p id="expenses-empty" class="empty">No expenses entered for this period.</p></section>
+    </main>
+    <footer><span>Amounts in USD · Records saved in this browser only</span><span>Export a backup to keep a separate copy.</span></footer>
+  </div>
+  <dialog id="sale-dialog" aria-labelledby="sale-title"><form id="sale-form"><div class="dialog-heading"><h2 id="sale-title">Add sales</h2><button type="button" data-close="sale-dialog" aria-label="Close sales form">×</button></div><input type="hidden" name="id"><label>Date<input type="date" name="date" required></label><label>Menu item<input name="item" required maxlength="100" placeholder="e.g. Chicken rice bowl" list="menu-items" autocomplete="off"><datalist id="menu-items"></datalist></label><div class="form-grid"><label>Quantity sold<input name="quantity" type="number" min="1" max="100000" step="1" required value="1"></label><label>Unit selling price ($)<input name="price" type="number" min="0" max="1000000" step="0.01" required placeholder="0.00"></label></div><label>Unit item cost ($, optional)<input name="cost" type="number" min="0" max="1000000" step="0.01" placeholder="Leave blank if unknown"></label><p class="form-note">Use the selling price after discounts, excluding tax and tips. Item cost is the ingredient and packaging cost per item.</p><p id="sale-error" class="error" role="alert" hidden></p><div class="dialog-actions"><button type="button" data-close="sale-dialog">Cancel</button><button type="submit" class="primary">Save sales</button></div></form></dialog>
+  <dialog id="expense-dialog" aria-labelledby="expense-title"><form id="expense-form"><div class="dialog-heading"><h2 id="expense-title">Add expense</h2><button type="button" data-close="expense-dialog" aria-label="Close expense form">×</button></div><input type="hidden" name="id"><label>Date<input type="date" name="date" required></label><label>Description<input name="description" required maxlength="160" placeholder="e.g. Evening shift wages"></label><div class="form-grid"><label>Category<select name="category"><option>Labor</option><option>Rent</option><option>Utilities</option><option>Delivery fees</option><option>Maintenance</option><option>Other</option></select></label><label>Amount ($)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required placeholder="0.00"></label></div><p class="form-note">Record operating costs here. Don't count ingredients twice if they're already included in unit item costs.</p><p id="expense-error" class="error" role="alert" hidden></p><div class="dialog-actions"><button type="button" data-close="expense-dialog">Cancel</button><button type="submit" class="primary">Save expense</button></div></form></dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><form method="dialog"><h2 id="delete-title">Delete this entry?</h2><p id="delete-description"></p><p>This removes the entry from your saved records.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button value="delete" class="danger">Delete entry</button></div></form></dialog>
+</body>
+</html>
