@@ -1,67 +1,25 @@
-# Restaurant sales
+# Restaurant ledger
 
-A browser-based prototype for entering restaurant sales and operating expenses,
-then reviewing revenue, item costs, gross profit, estimated profit, and best-selling
-items. The interface uses cream paper, serif typography, direct labels, and dark text.
+Log a restaurant's sales and expenses in the browser and see revenue, gross profit, estimated profit and best sellers for any date range. Single user, no backend. Data lives in localStorage.
 
-## Run locally
-
-Python 3 is sufficient to serve the site; no packages or build step are needed:
+## Run
 
 ```sh
-python -m http.server 8010 --bind 127.0.0.1 --directory dist
+python -m http.server 8010 --directory dist
 ```
 
-Open http://127.0.0.1:8010. For calculation tests, install Node.js 22+ and run:
+Then open http://127.0.0.1:8010. Tests (Node 22+): `node --test tests/model.test.js`
 
-```sh
-node --test tests/model.test.js
-```
+## Using it
 
-## Use
+Add one sales entry per item, price and date, with quantity sold and optionally the unit cost. Add operating expenses separately, and don't count ingredients twice if they're already in item costs. Pick a day, the last 7 or 30 days, or a custom range.
 
-1. Add one sales entry per menu item, price, and date. Enter the quantity sold,
-   selling price per unit, and optional item cost per unit.
-2. Enter operating expenses separately. Do not enter ingredient purchases again if
-   they are already included in item costs.
-3. Select a day, trailing seven/thirty days, or a custom range.
-4. Review the overview or rank items by quantity, revenue, or gross profit.
-5. Edit or delete entries in Sales and Expenses. Deletion asks for confirmation.
-6. Export JSON backups or period-specific CSV reports. Importing a backup merges
-   new records, skips identical IDs, and rejects conflicting entries without saving.
+You can export a JSON backup or a CSV for the selected period. Importing a backup merges new records and skips duplicates. Back up regularly: clearing browser data wipes everything, and localhost and the hosted site keep separate data.
 
-The example view is explicitly labelled and does not modify saved records.
+## Math
 
-## Calculations
+- Revenue = quantity × price
+- Gross profit = revenue − item costs
+- Estimated profit = gross profit − operating expenses
 
-- Revenue = quantity × unit selling price, summed across selected sales.
-- Item costs = quantity × recorded unit cost.
-- Gross profit = revenue − item costs.
-- Gross margin = gross profit ÷ revenue, when revenue is greater than zero.
-- Estimated profit = gross profit − recorded operating expenses.
-- Average price per item sold = revenue ÷ quantity. This is not average order value.
-
-Missing costs remain unknown, rather than being treated as zero. Total profit is
-withheld until all selected sales entries have costs; individual complete items
-still show their own profit. An explicit zero cost is valid. Expense-only periods
-show a loss, and empty periods do not invent a margin or profit.
-
-Money is stored as integer cents. Amounts are USD. Enter prices excluding tax and
-tips and after discounts. Refund entries and payment reconciliation are not part
-of this version. Estimated profit covers only recorded costs, not full accounting
-profit, tax, or cash flow.
-
-## Data and scope
-
-Records are saved in localStorage in the current browser and site origin. They are
-not uploaded to a backend or synchronized between devices. Clearing browser data
-can remove them; export backups regularly. Switching from localhost to the hosted
-site creates a separate storage location; use a backup to transfer records.
-
-This is a single-user reporting prototype. Shared accounts, enforced RBAC, register
-integration, ingredient recipes, invoice OCR, and payment processing are future
-work. It does not present a role switcher as security.
-
-The static site can be served by an ordinary static host. `.openai/hosting.json`
-records its Sites deployment configuration. No secrets or restaurant records belong
-in the source repository.
+If any sale is missing a cost, total profit isn't shown instead of treating the missing cost as zero. Money is stored in cents, in USD, before tax and tips. No refunds, taxes or cash flow.
