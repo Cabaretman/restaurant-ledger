@@ -1,25 +1,5 @@
 # Restaurant ledger
 
-Log a restaurant's sales and expenses in the browser and see revenue, gross profit, estimated profit and best sellers for any date range. Single user, no backend. Data lives in localStorage.
+A small web app for keeping track of a restaurant's sales and expenses. You log what sold, at what price and what it cost you, add your other expenses, and it tells you your revenue, profit and best sellers for whatever stretch of time you pick. One thing I was strict about: if a sale is missing its cost, it won't show you a total profit rather than quietly pretending the cost was zero.
 
-## Run
-
-```sh
-python -m http.server 8010 --directory dist
-```
-
-Then open http://127.0.0.1:8010. Tests (Node 22+): `node --test tests/model.test.js`
-
-## Using it
-
-Add one sales entry per item, price and date, with quantity sold and optionally the unit cost. Add operating expenses separately, and don't count ingredients twice if they're already in item costs. Pick a day, the last 7 or 30 days, or a custom range.
-
-You can export a JSON backup or a CSV for the selected period. Importing a backup merges new records and skips duplicates. Back up regularly: clearing browser data wipes everything, and localhost and the hosted site keep separate data.
-
-## Math
-
-- Revenue = quantity × price
-- Gross profit = revenue − item costs
-- Estimated profit = gross profit − operating expenses
-
-If any sale is missing a cost, total profit isn't shown instead of treating the missing cost as zero. Money is stored in cents, in USD, before tax and tips. No refunds, taxes or cash flow.
+There's no backend, so everything is saved in your browser. That means clearing your browser data wipes it, so do export a backup now and then. To run it, serve the dist folder with `python -m http.server 8010 --directory dist` and open localhost:8010. The tests run with `node --test tests/model.test.js`.
